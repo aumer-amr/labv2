@@ -16,3 +16,4 @@ spec:
   secretName: "aumer-dev-production-tls"
   usages:
     - digital signature
+    - server auth
