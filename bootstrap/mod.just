@@ -50,11 +50,25 @@ talos-kubeconfig:
     python3 "{{ justfile_dir() }}/scripts/write-admin-config.py" "{{ justfile_dir() }}/kubeconfig" topf kubeconfig --validity 8760h
 
 [private]
-apps-crds:
+apps-crds: apps-monitoring-crds
     just log info "Applying CRDs" stage "{{ recipe_name() }}"
     if ! helmfile --file "{{ source_directory() }}/helmfile/crds.yaml" template --quiet | yq eval-all --exit-status 'select(.kind == "CustomResourceDefinition")' | kubectl apply --server-side --force-conflicts --filename -; then
         just log fatal "Failed to apply crds"
     fi
+
+# Flux owns existing monitoring schemas. Bootstrap creates only missing CRDs.
+[private]
+apps-monitoring-crds:
+    source="{{ kubernetes_dir }}/apps/observability/kube-prometheus-stack/app/ocirepository.yaml"
+    chart=$(yq --exit-status '.spec.url' "$source")
+    version=$(yq --exit-status '.spec.ref.tag' "$source")
+    helm show crds "$chart" --version "$version" | yq -N -o=json -I=0 --exit-status 'select(.kind == "CustomResourceDefinition" and .spec.group == "monitoring.coreos.com")' | while IFS= read -r crd; do
+        name=$(jq -er '.metadata.name' <<< "$crd")
+        existing=$(kubectl get crd "$name" --ignore-not-found --output=name)
+        if [[ -z "$existing" ]]; then
+            kubectl create --filename - <<< "$crd"
+        fi
+    done
 
 [private]
 apps-helm:

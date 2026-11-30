@@ -17,7 +17,33 @@ case "${0##*/}" in
     gum)
         [[ "$6" != fatal ]] || { printf '%s\n' "$7" >&2; exit 1; }
         ;;
+    helm)
+        [[ "$*" == "show crds oci://example.test/stack --version 1.2.3" ]]
+        for name in alpha beta; do
+            echo "---"
+            echo "kind: CustomResourceDefinition"
+            echo "metadata: {name: ${name}.monitoring.coreos.com}"
+            echo "spec: {group: monitoring.coreos.com}"
+        done
+        ;;
+    helmfile)
+        echo "kind: CustomResourceDefinition"
+        echo "metadata: {name: other.example.test}"
+        ;;
     kubectl)
+        if [[ "$1 $2" == 'get crd' ]]; then
+            [[ "$*" == "get crd $3 --ignore-not-found --output=name" ]]
+            [[ -z "${FAIL_CRD_GET:-}" ]] || exit 42
+            if [[ -f "$FIXTURE_DIR/$3" ]]; then echo "crd/$3"; fi
+            exit 0
+        elif [[ "$*" == 'create --filename -' ]]; then
+            name=$(jq -er '.metadata.name')
+            (set -o noclobber; echo created > "$FIXTURE_DIR/$name")
+            exit 0
+        elif [[ "$*" == 'apply --server-side --force-conflicts --filename -' ]]; then
+            [[ "$(yq '.metadata.name')" == other.example.test ]]
+            exit
+        fi
         if [[ "$1" == get ]]; then
             [[ "$2" == nodes && "$3" == --output=name && "$4" == --request-timeout=* ]]
             calls=$(wc -l < "$FIXTURE_DIR/node-queries")
@@ -66,7 +92,7 @@ def main():
         stub = bin_dir / "command-fixture"
         stub.write_text(COMMAND_FIXTURE)
         stub.chmod(0o755)
-        for command in ("gum", "kubectl", "sops", "topf"):
+        for command in ("gum", "kubectl", "sops", "topf", "helm", "helmfile"):
             (bin_dir / command).symlink_to(stub.name)
 
         clock = fixture / "clock"
@@ -133,6 +159,23 @@ def main():
             "talosconfig",
             "kubeconfig --validity 8760h",
         ]
+
+        source = fixture / "kubernetes/apps/observability/kube-prometheus-stack/app/ocirepository.yaml"
+        source.parent.mkdir(parents=True)
+        source.write_text("spec: {url: oci://example.test/stack, ref: {tag: 1.2.3}}\n")
+        alpha, beta = (fixture / f"{name}.monitoring.coreos.com" for name in ("alpha", "beta"))
+        result = run("apps-crds", FAIL_CRD_GET="1")
+        assert result.returncode != 0 and not alpha.exists() and not beta.exists(), result.stderr
+        result = run("apps-crds")
+        assert result.returncode == 0, result.stderr
+        assert alpha.read_text() == beta.read_text() == "created\n"
+        alpha.write_text("updated by Flux\n")
+        beta.unlink()
+        for _ in range(2):
+            result = run("apps-crds")
+            assert result.returncode == 0, result.stderr
+            assert alpha.read_text() == "updated by Flux\n"
+            assert beta.read_text() == "created\n"
 
         queries = fixture / "node-queries"
         queries.write_text("")
