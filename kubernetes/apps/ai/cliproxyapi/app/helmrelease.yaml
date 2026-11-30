@@ -32,7 +32,7 @@ spec:
           cliproxyapi:
             image:
               repository: docker.io/eceasy/cli-proxy-api
-              tag: v8.1.6@sha256:e64b3e9814f3a263c3cd4b659c34a419a935e29ed60077a5739880c217292f34
+              tag: v8.1.8@sha256:29717a242f16aa12256b36a2d86f5ac7bbfe2dd002f23ce66eeb27fddbc096c0
             command: [/CLIProxyAPI/CLIProxyAPI]
             args: [--config, /etc/cliproxyapi/config.yaml, --local-model]
             env:
