@@ -26,7 +26,7 @@ spec:
   modelRef: qwen3.5-9b
   runtime: llamacpp
   # renovate: datasource=docker depName=ghcr.io/ggml-org/llama.cpp
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:a4911a324843555ff09cd403f21ba314a78a1aa5f515a145774465161f168a7a
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:d95adef96c407f05bb20532dc88ee1f8398c885aad396743d0cf1e612ed1edd8
   replicas: 1
   nodeSelector:
     kubernetes.io/hostname: epyon
