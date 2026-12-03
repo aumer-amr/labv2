@@ -17,7 +17,7 @@ spec:
           app:
             image:
               repository: docker.io/clickhouse/clickhouse-server
-              tag: 26.11@sha256:75d29438e179971ced4dddf72e3afcf04a45862e98b51b7bb2017b76075155ee
+              tag: 26.11@sha256:e47ce7b84f9a2308207c2da565311711397310dd70842a673ad157928008ff50
             env:
               CLICKHOUSE_USER: admin
               CLICKHOUSE_PASSWORD:
