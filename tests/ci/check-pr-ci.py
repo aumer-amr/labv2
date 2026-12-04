@@ -116,9 +116,9 @@ for changed, existing, tools in [
         assert [call.args[0][0] for call in run.call_args_list[1:]] == tools
         assert all(call.kwargs["check"] for call in run.call_args_list)
         if "space name.yml" in existing:
-            assert run.call_args_list[1].args[0] == ["oxfmt", "--check", "./space name.yml"]
+            assert run.call_args_list[1].args[0] == ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "./space name.yml"]
         if "ordinary.yaml" in existing:
-            assert run.call_args_list[1].args[0] == ["oxfmt", "--check", "./ordinary.yaml", "./ordinary.json"]
+            assert run.call_args_list[1].args[0] == ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "./ordinary.yaml", "./ordinary.json"]
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
@@ -127,8 +127,12 @@ with tempfile.TemporaryDirectory() as directory:
     bad_workflow = root / "bad.yaml"
     bad_workflow.write_text('on: pull_request\njobs:\n  bad:\n    runs-on: ubuntu-latest\n'
                             '    steps:\n      - run: echo "${{ github.event.pull_request.title }}"\n')
-    for command in (["oxfmt", "--check", str(bad_json)], ["zizmor", "--offline", str(bad_workflow)]):
-        assert subprocess.run(command, capture_output=True).returncode != 0, command
+    lockfile = root / "package-lock.json"
+    lockfile.write_text("{}\n")
+    formatter = ["oxfmt", "--check", "--no-error-on-unmatched-pattern"]
+    subprocess.run([*formatter, lockfile.name], cwd=root, check=True, capture_output=True)
+    for command in ([*formatter, lockfile.name, bad_json.name], ["zizmor", "--offline", str(bad_workflow)]):
+        assert subprocess.run(command, cwd=root, capture_output=True).returncode != 0, command
 
     for name in ["tests/ci/check-pr-reviewer.py", ".github/workflows/ai-pr-review.yaml",
                  "kubernetes/apps/actions-runners/pr-reviewer/app/helmrelease.yaml"]:
