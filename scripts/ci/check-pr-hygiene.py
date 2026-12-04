@@ -25,7 +25,7 @@ def check(base, head):
         p.startswith(".github/actions/") and PurePosixPath(p).name in {"action.yaml", "action.yml"}
     )]
     if formatted:
-        subprocess.run(["oxfmt", "--check", *formatted], check=True)
+        subprocess.run(["oxfmt", "--check", "--no-error-on-unmatched-pattern", *formatted], check=True)
     if workflows:
         subprocess.run(["zizmor", "--offline", *workflows], check=True)
     if any(p.startswith("kubernetes/") or p in {
