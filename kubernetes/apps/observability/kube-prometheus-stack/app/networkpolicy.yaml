@@ -365,7 +365,7 @@ spec:
             matchLabels:
               app: onepassword-connect
       ports:
-        - port: 8443
+        - port: 80
           protocol: TCP
     - to:
         - namespaceSelector:
