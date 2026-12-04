@@ -7,5 +7,7 @@ resources:
   - ./clustersecretstore.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./helmrelease-https.yaml
+  - ./https-probe.yaml
   - ./networkpolicy.yaml
   - ./ocirepository.yaml

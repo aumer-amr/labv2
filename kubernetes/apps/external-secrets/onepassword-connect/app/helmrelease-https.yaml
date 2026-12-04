@@ -1,0 +1,41 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: onepassword-connect-https
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: onepassword-connect
+  interval: 1h
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: ServiceMonitor
+              name: onepassword-connect-https
+            patch: |-
+              - op: add
+                path: /spec/endpoints/0/scheme
+                value: https
+              - op: add
+                path: /spec/endpoints/0/tlsConfig
+                value:
+                  serverName: onepassword-connect.svc.aumer.dev
+  values:
+    connect:
+      applicationName: onepassword-connect-https
+      host: onepassword-connect.svc.aumer.dev
+      tls:
+        enabled: true
+        secret: onepassword-connect-tls
+      annotations:
+        reloader.stakater.com/auto: "true"
+      api:
+        imageRepository: ghcr.io/1password/connect-api
+        serviceMonitor:
+          enabled: true
+      credentialsName: onepassword-connect-credentials-secret
+      sync:
+        imageRepository: ghcr.io/1password/connect-sync

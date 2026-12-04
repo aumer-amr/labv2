@@ -300,8 +300,10 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: external-secrets
           podSelector:
-            matchLabels:
-              app: onepassword-connect
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [onepassword-connect, onepassword-connect-https]
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: flux-system

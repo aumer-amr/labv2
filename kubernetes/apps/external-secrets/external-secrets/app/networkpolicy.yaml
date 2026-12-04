@@ -30,6 +30,13 @@ spec:
       ports:
         - port: 80
           protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              app: onepassword-connect-https
+      ports:
+        - port: 8443
+          protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -57,6 +64,7 @@ spec:
               protocol: ANY
           rules:
             dns:
+              - matchName: onepassword-connect.svc.aumer.dev
               - matchName: onepassword-connect.external-secrets.svc.cluster.local
               - matchName: kubernetes.default.svc.cluster.local
 ---
