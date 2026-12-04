@@ -1,0 +1,37 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/secretstore_v1.json
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: onepassword-connect-https
+spec:
+  provider:
+    onepassword:
+      connectHost: https://onepassword-connect.svc.aumer.dev:8443
+      vaults:
+        k8s: 1
+      auth:
+        secretRef:
+          connectTokenSecretRef:
+            name: onepassword-connect-vault-secret
+            key: OP_CONNECT_TOKEN
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: onepassword-connect-https-probe
+spec:
+  refreshPolicy: OnChange
+  secretStoreRef:
+    name: onepassword-connect-https
+    kind: SecretStore
+  data:
+    - secretKey: probe
+      remoteRef:
+        key: actions-runner
+        property: github_app_id
+  target:
+    template:
+      mergePolicy: Replace
+      data:
+        status: '{{ if .probe }}ok{{ else }}{{ fail "empty probe field" }}{{ end }}'
