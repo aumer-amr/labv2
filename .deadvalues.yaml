@@ -12,3 +12,7 @@ ignore:
   - app: clickhouse
     keys:
       - controllers.clickhouse.pod.labels.app?kubernetes?io/name
+  # Connect 2.4.3 uses this hostname in its Helm test hook for TLS verification.
+  - app: onepassword-connect-https
+    keys:
+      - connect.host
