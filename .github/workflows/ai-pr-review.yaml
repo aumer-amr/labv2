@@ -157,11 +157,11 @@ jobs:
           printf 'key=%s\n' "$LITELLM_API_KEY" >> "$GITHUB_OUTPUT"
 
       - name: Install evidence parser
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           # Skip discovery through mise.jdx.dev, which the runner cannot resolve.
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.11.16
+          version: 2026.12.2
           install_args: yq
           cache: false
 
