@@ -16,7 +16,7 @@ spec:
               app.kubernetes.io/instance: external-secrets
               app.kubernetes.io/name: external-secrets
       ports:
-        - port: 80
+        - port: 8443
           protocol: TCP
     - from:
         - namespaceSelector:
@@ -26,7 +26,7 @@ spec:
             matchLabels:
               app.kubernetes.io/name: prometheus
       ports:
-        - port: 80
+        - port: 8443
           protocol: TCP
 ---
 apiVersion: cilium.io/v2
