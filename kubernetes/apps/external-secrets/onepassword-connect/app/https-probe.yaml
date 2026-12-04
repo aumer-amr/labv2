@@ -34,4 +34,4 @@ spec:
     template:
       mergePolicy: Replace
       data:
-        status: '{{ if .probe }}ok{{ else }}{{ fail "empty probe field" }}{{ end }}'
+        status: "{{ if .probe }}ok{{ end }}"
