@@ -26,7 +26,7 @@ spec:
                 apt-get -o APT::Sandbox::User=root update
                 mkdir -p /runtime/native /tmp/packages
                 cd /tmp/packages
-                apt-get -o APT::Sandbox::User=root download libportaudio2 libasound2t64 libasound2-data libjack-jackd2-0 libstdc++6 libgcc-s1 libsamplerate0
+                apt-get -o APT::Sandbox::User=root download alsa-utils libportaudio2 libasound2t64 libasound2-data libjack-jackd2-0 libstdc++6 libgcc-s1 libsamplerate0
                 for package in *.deb; do dpkg-deb --extract "$package" /runtime/native; done
                 ldconfig -C /runtime/ld.so.cache /runtime/native/usr/lib/x86_64-linux-gnu /runtime/native/lib/x86_64-linux-gnu
                 python -m venv /runtime/venv
@@ -38,8 +38,12 @@ spec:
         containers:
           app:
             image: *image
-            command: ["/runtime/venv/bin/sendspin"]
+            command: ["/bin/sh", "-ec"]
             args:
+              - |-
+                /runtime/native/usr/bin/amixer -D hw:0 sset Master 100% unmute
+                exec /runtime/venv/bin/sendspin "$@"
+              - sendspin
               - daemon
               - --name
               - living room
