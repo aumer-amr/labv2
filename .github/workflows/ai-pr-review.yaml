@@ -161,7 +161,7 @@ jobs:
         with:
           # Skip discovery through mise.jdx.dev, which the runner cannot resolve.
           # renovate: datasource=github-releases depName=jdx/mise
-          version: 2026.12.2
+          version: 2026.12.5
           install_args: yq
           cache: false
 
