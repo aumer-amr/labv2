@@ -65,6 +65,12 @@
       minimumReleaseAge: "3 days",
     },
     {
+      description: "Mise lockfile maintenance has no release timestamp",
+      matchManagers: ["mise"],
+      matchUpdateTypes: ["lockFileMaintenance"],
+      minimumReleaseAge: "0 days",
+    },
+    {
       description: "Let helm-values manage the cloudflared image so it counts once in the group",
       matchManagers: ["flux"],
       matchFileNames: ["kubernetes/apps/network/cloudflare-tunnel/app/helmrelease.yaml"],
