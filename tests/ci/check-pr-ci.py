@@ -65,7 +65,7 @@ assert deadvalues["on"] == {"pull_request": {"branches": ["main"]}, "workflow_di
 assert deadvalues["permissions"] == {"contents": "read"}
 steps = deadvalues["jobs"]["validate"]["steps"]
 assert steps[0]["if"] == "github.event_name == 'pull_request'"
-assert all(step["if"] == "steps.select.outputs.changed == 'true'" for step in steps[2:])
+assert all(step["if"] == "steps.select.outputs.changed == 'true'" for step in steps[2:5])
 assert steps[2]["with"]["persist-credentials"] is False
 assert steps[3]["with"]["args"] == "scan kubernetes/apps --details --fail-on dead"
 assert steps[3]["with"]["comment"] == "false"
@@ -88,6 +88,69 @@ for event, changed in itertools.product(
         if result.returncode == 0:
             selected = event == "workflow_dispatch" or changed != "[]"
             assert output.read().decode() == f"changed={str(selected).lower()}\n"
+
+collector = steps[5]
+assert collector["if"] == "failure() && steps.scan.outcome == 'failure'"
+report_job = deadvalues["jobs"]["report"]
+assert report_job["permissions"] == {"pull-requests": "write"}
+assert report_job["needs"] == "validate"
+assert "github.event.pull_request.head.repo.full_name == github.repository" in report_job["if"]
+assert len(report_job["steps"]) == 1
+with tempfile.TemporaryDirectory() as directory:
+    root = Path(directory)
+    source = root / "deadvalues-run/1.json"
+    source.parent.mkdir()
+    source.write_text(json.dumps([
+        {"app": "rook-ceph/rook-ceph/app:rook-ceph/rook-ceph", "keys": [
+            {"key": "csi.serviceMonitor.enabled", "status": "DEAD"},
+            {"key": "ignored", "status": "DEAD", "ignored": True},
+            {"key": "shared", "status": "DEAD", "sharedWith": ["another"]},
+            {"key": "conditional", "status": "CONDITIONAL"}]},
+        {"app": "storage/unavailable", "error": "details withheld"}]))
+    output = root / "output"
+    subprocess.run(["bash", "-eu", "-o", "pipefail", "-c", collector["run"]], check=True,
+                   env={**os.environ, "RUNNER_TEMP": directory, "GITHUB_OUTPUT": str(output)})
+    findings = output.read_text().removeprefix("findings=")
+    assert json.loads(findings) == [["rook-ceph/rook-ceph/app:rook-ceph/rook-ceph", "csi.serviceMonitor.enabled"], ["storage/unavailable", None]]
+
+def publish(scan, previous=None, head="head", finding_data=findings):
+    writes = []
+    def api(args):
+        if "--paginate" in args:
+            return json.dumps([[], [previous] if previous else []])
+        if "--method" in args:
+            writes.append(args)
+            return "{}"
+        assert args[-1] == "repos/test/repo/pulls/3"
+        return json.dumps({"state": "open", "base": {"sha": "base"}, "head": {"sha": head}})
+
+    env = dict(PR="3", HEAD_SHA="head", BASE_SHA="base", SCAN=scan, FINDINGS=finding_data,
+               GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="test/repo",
+               GITHUB_RUN_ID="11", GITHUB_RUN_ATTEMPT="1")
+    with patch.dict(os.environ, env), patch.object(subprocess, "check_output", side_effect=api):
+        try:
+            exec(report_job["steps"][0]["run"], {})
+        except SystemExit as error:
+            assert error.code == 0
+    return writes
+
+posted, = publish("failure")
+assert "POST" in posted and "repos/test/repo/issues/3/comments" in posted
+body = posted[-1].removeprefix("body=")
+assert "`rook-ceph/rook-ceph/app:rook-ceph/rook-ceph` has an unused Helm value `csi.serviceMonitor.enabled`" in body
+assert "`storage/unavailable` could not be analyzed." in body
+assert "https://github.com/test/repo/actions/runs/11/attempts/1" in body
+assert publish("success") == []
+assert publish("failure", head="new") == []
+bot_comment = {"id": 4, "body": body, "user": {"login": "github-actions[bot]"}}
+for result in ("failure", "success"):
+    update, = publish(result, bot_comment)
+    assert "PATCH" in update and "repos/test/repo/issues/comments/4" in update
+assert "Dead Values scan passed." in update[-1]
+assert publish("success", {**bot_comment, "body": update[-1].removeprefix("body=")}) == []
+assert publish("success", {**bot_comment, "user": {"login": "someone"}}) == []
+assert "unsafe" not in publish("failure", finding_data='[["test","unsafe`@user"]]')[0][-1]
+assert "Dead Values scan failed." in publish("failure", finding_data="")[0][-1]
 
 # Git --no-renames exposes both sides of a rename, including removed safety inputs.
 for changed, existing, tools in [
