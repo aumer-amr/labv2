@@ -51,7 +51,8 @@ spec:
       webhookConfigs:
         - url: https://zeroclaw.aumer.dev/sop/alertmanager
           sendResolved: true
-          maxAlerts: 20
+          # Deliver every fingerprint in the group to the durable intake.
+          maxAlerts: 0
           httpConfig:
             authorization:
               type: Bearer
