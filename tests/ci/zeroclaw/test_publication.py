@@ -66,6 +66,30 @@ class PublicationTests(unittest.TestCase):
                     self.assertIn(key + '=' + json.dumps(value), expression)
                 self.assertNotIn('{}', expression)
 
+    def test_restart_after_remote_create_recovers_same_task(self):
+        tasks = []
+        def publication(name, arguments):
+            if name == 'projects_list':
+                return {'items': [{'id': 2, 'title': 'LabV2'}]}
+            if name == 'tasks_list':
+                return {'items': list(tasks)}
+            self.assertEqual(name, 'tasks_create')
+            tasks.append({'id': 101, 'project_id': 2, 'title': arguments['title']})
+            raise TimeoutError('Lost response after task creation')
+
+        with patch.object(monitor, 'publication_mcp', side_effect=publication), \
+             patch.object(monitor.time, 'time', return_value=self.now), \
+             patch.object(monitor, 'save', side_effect=self.save), \
+             patch.object(monitor, 'load_state', side_effect=lambda: copy.deepcopy(self.state)):
+            with self.assertRaises(TimeoutError):
+                monitor.publish_ready(copy.deepcopy(self.state))
+            self.assertEqual(self.state['publication_audit'][self.draft['hash']]['status'], 'pending')
+            monitor.publish_ready(copy.deepcopy(self.state))
+            monitor.publish_ready(copy.deepcopy(self.state))
+        self.assertEqual(len(tasks), 1)
+        record = self.state['publication_audit'][self.draft['hash']]
+        self.assertEqual((record['status'], record['task_id']), ('published', 101))
+
     def test_existing_open_or_done_task_is_reused_without_changes(self):
         for done in (False, True):
             with self.subTest(done=done), patch.object(monitor, 'publication_mcp', side_effect=[{'items': [{'id': 2, 'title': 'LabV2'}]}, {'items': [{'id': 101, 'project_id': 2, 'done': done, 'title': 'Existing [monitor:observation]'}]}]) as mcp:

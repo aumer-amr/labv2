@@ -86,6 +86,18 @@ class ToolsTests(unittest.TestCase):
         self.assertEqual(state.read('dispatch-cluster_monitor')['status'], 'failed')
         self.assertEqual(self.call()['structuredContent']['status'], 'skipped')
 
+    def test_invalid_result_preserves_previous_completion_across_runs(self):
+        with patch.object(server.time, 'time', return_value=2000):
+            self.assertFalse(self.call()['isError'])
+        (self.work / 'monitor.py').write_text('print("invalid")')
+        with patch.object(server.time, 'time', return_value=3000):
+            self.assertTrue(self.call()['isError'])
+            self.assertEqual(self.call()['structuredContent']['status'], 'skipped')
+        record = state.read('dispatch-cluster_monitor')
+        self.assertEqual(record['status'], 'failed')
+        self.assertEqual(record['last_completed_at'], 2000)
+        self.assertEqual(record['started_at'], 3000)
+
     def test_timeout_kills_process_group_and_records_failure(self):
         with patch.object(server.subprocess, 'Popen') as spawn, patch.object(server.os, 'killpg') as kill:
             spawn.return_value.pid = 123

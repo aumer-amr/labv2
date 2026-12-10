@@ -38,7 +38,10 @@ def run_job(path):
         now = time.time()
         if now - previous.get('started_at', 0) < interval - 30:
             return {'status': 'skipped', 'reason': 'Already attempted this interval'}
-        state.write(name, {'version': 1, 'started_at': now, 'status': 'running'})
+        attempt = {'version': 1, 'started_at': now}
+        if 'last_completed_at' in previous:
+            attempt['last_completed_at'] = previous['last_completed_at']
+        state.write(name, {**attempt, 'status': 'running'})
         environment = {key: os.environ[key] for key in COMMON_ENV + JOB_ENV[path] if key in os.environ}
         # A subprocess owns the existing locks. Kill its process group on timeout.
         with tempfile.TemporaryFile() as output:
@@ -49,17 +52,21 @@ def run_job(path):
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait()
-                state.write(name, {'version': 1, 'started_at': now, 'status': 'timeout'})
+                state.write(name, {**attempt, 'status': 'timeout'})
                 raise TimeoutError('Automation exceeded its deadline') from None
             output.seek(0)
             data = output.read(16001)
         if process.returncode or len(data) > 16000:
-            state.write(name, {'version': 1, 'started_at': now, 'status': 'failed'})
+            state.write(name, {**attempt, 'status': 'failed'})
             raise RuntimeError('Automation failed; inspect its retained state')
-        value = json.loads(data)
-        if not isinstance(value, dict):
-            raise ValueError('Invalid automation result')
-        state.write(name, {'version': 1, 'started_at': now, 'status': 'completed', 'result': value})
+        try:
+            value = json.loads(data)
+            if not isinstance(value, dict):
+                raise ValueError('Invalid automation result')
+        except ValueError:
+            state.write(name, {**attempt, 'status': 'failed'})
+            raise ValueError('Invalid automation result') from None
+        state.write(name, {**attempt, 'last_completed_at': time.time(), 'status': 'completed', 'result': value})
         return {'status': 'completed', 'result': value}
 
 
