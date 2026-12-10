@@ -1,0 +1,48 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: zeroclaw-alerts
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: zeroclaw
+      app.kubernetes.io/name: zeroclaw
+  endpoints:
+    - port: metrics
+      interval: 30s
+      scrapeTimeout: 10s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: zeroclaw-alerts
+spec:
+  groups:
+    - name: zeroclaw.alerts
+      rules:
+        - alert: ZeroClawAlertQueueStalled
+          expr: max(zeroclaw_alert_oldest_pending_age_seconds{namespace="ai",service="zeroclaw",endpoint="metrics"}) >= 900
+          labels:
+            namespace: ai
+            severity: critical
+          annotations:
+            summary: A ZeroClaw alert has waited at least 15 minutes for an investigator.
+        - alert: ZeroClawAlertInvestigationStalled
+          expr: max(zeroclaw_alert_oldest_active_age_seconds{namespace="ai",service="zeroclaw",endpoint="metrics"}) >= 1200
+          labels:
+            namespace: ai
+            severity: critical
+          annotations:
+            summary: A ZeroClaw alert investigation has been active for at least 20 minutes.
+        - alert: ZeroClawAlertMetricsUnavailable
+          expr: |-
+            (max(up{namespace="ai",service="zeroclaw",endpoint="metrics"}) == 0)
+            or absent(max(zeroclaw_alert_oldest_pending_age_seconds{namespace="ai",service="zeroclaw",endpoint="metrics"}))
+            or absent(max(zeroclaw_alert_oldest_active_age_seconds{namespace="ai",service="zeroclaw",endpoint="metrics"}))
+          for: 5m
+          labels:
+            namespace: ai
+            severity: critical
+          annotations:
+            summary: Prometheus cannot scrape ZeroClaw alert metrics.

@@ -250,6 +250,8 @@ spec:
             port: 42617
           alerts:
             port: 42619
+          metrics:
+            port: 42620
     persistence:
       data:
         existingClaim: zeroclaw

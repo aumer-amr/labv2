@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import state
 import alert_intake
+import alert_metrics
 import echo_watch
 import memory
 
@@ -145,6 +146,7 @@ if __name__ == '__main__':
     state.initialize()
     if "ALERT_HOOK_TOKEN" in os.environ:
         alert_intake.start()
+        alert_metrics.start()
     if os.environ.get("ECHO_SHADOW_ENABLED") == "true":
         threading.Thread(target=echo_watch.run, name="echo-shadow", daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', 42618), Handler).serve_forever()
