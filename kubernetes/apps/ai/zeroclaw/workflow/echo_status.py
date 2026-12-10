@@ -1,5 +1,6 @@
 """Fixed status projection for the approved network/echo deployment."""
 
+from datetime import datetime
 import http.client
 import json
 import os
@@ -46,6 +47,15 @@ def project(obj):
     deadline = obj["spec"].get("progressDeadlineSeconds")
     if type(deadline) is int and deadline > 0:
         fields["progressDeadlineSeconds"] = deadline
+        for cond in observed.get("conditions", []):
+            if cond.get("type") != "Progressing" or fields["observedGeneration"] != fields["generation"]:
+                continue
+            if cond.get("reason") == "ProgressDeadlineExceeded" and cond.get("status") == "False":
+                fields["progressDeadlineExceeded"] = True
+            elif cond.get("status") == "True" and cond.get("lastUpdateTime"):
+                updated = datetime.fromisoformat(cond["lastUpdateTime"].replace("Z", "+00:00"))
+                if updated.tzinfo is not None:
+                    fields["progressDeadlineAt"] = int(updated.timestamp()) + deadline
     return {"namespace": "network", "workload": "echo", **fields}
 
 

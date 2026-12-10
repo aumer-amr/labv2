@@ -25,6 +25,16 @@ class EchoStatusTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             project(self.raw)
 
+    def test_deadline_uses_current_generation_controller_progress_time(self):
+        self.raw["spec"]["progressDeadlineSeconds"] = 600
+        cond = {"type": "Progressing", "status": "True", "lastUpdateTime": "2026-12-10T14:50:54Z"}
+        self.raw["status"]["conditions"] = [cond]
+        self.assertEqual(project(self.raw)["progressDeadlineAt"], 1796914854)
+        cond.update(status="False", reason="ProgressDeadlineExceeded")
+        self.assertTrue(project(self.raw)["progressDeadlineExceeded"])
+        self.raw["status"]["observedGeneration"] -= 1
+        self.assertNotIn("progressDeadlineExceeded", project(self.raw))
+
     def test_other_workload_is_rejected(self):
         self.raw["metadata"]["name"] = "other"
         with self.assertRaises(ValueError):

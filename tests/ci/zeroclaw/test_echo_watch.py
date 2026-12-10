@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import sys
@@ -19,9 +20,11 @@ class ShadowTests(unittest.TestCase):
         self.addCleanup(env.stop)
         state.initialize()
         self.good = dict(desired=2, ready=2, updated=2, available=2, revision=3, generation=4,
-                         observedGeneration=4, progressDeadlineSeconds=600)
+                         observedGeneration=4, progressDeadlineSeconds=600, progressDeadlineAt=700)
         self.review = patch.object(pilot.session, "turn", return_value={"response": "needs_action", "messages": [
-            {"role": "tool", "tool_name": "echo_reader__echo_status"}]})
+            {"role": "tool", "tool_name": "memini_echo_pilot__memory_briefing"},
+            {"role": "tool", "tool_name": "echo_reader__echo_status", "content": json.dumps({**self.good,
+                "workload": "echo", "namespace": "network", "available": 1})}]})
         self.sol = self.review.start()
         self.addCleanup(self.review.stop)
 
@@ -50,6 +53,20 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual(self.poll(700, revision=4, available=1)["open"]["outcome"], "needs_action")
         self.assertEqual(self.poll(800, revision=4, available=1)["open"]["proposed_handoff_at"], 700)
         self.sol.assert_called_once()
+
+    def test_native_clock_extends_after_progress_and_evidence_is_required(self):
+        self.poll(100)
+        self.poll(160, revision=4, available=1, progressDeadlineAt=745)
+        self.assertEqual(self.poll(700, revision=4, available=1, progressDeadlineAt=745)["open"]["outcome"], "watch")
+        self.assertEqual(self.poll(750, revision=4, available=1, progressDeadlineAt=810)["open"]["outcome"], "watch")
+        review = self.poll(810, revision=4, available=1, progressDeadlineAt=810)["open"]["review"]
+        self.assertEqual((review["status"], review["evidence"]["available"]), ("completed", 1))
+
+    def test_text_without_tool_evidence_stays_unconfirmed(self):
+        self.sol.return_value = {"response": "needs_action", "messages": []}
+        self.poll(100)
+        review = self.poll(160, ready=0)["open"]["review"]
+        self.assertEqual(review["status"], "unconfirmed")
 
     def test_outage_waits_for_fresh_evidence_after_once_only_handoff(self):
         self.poll(100)
