@@ -7,5 +7,5 @@ metadata:
 spec:
   interval: 15m
   ref:
-    commit: 689215dd79a7a6115b053ffb262086f3ad401656
+    commit: afd392c9a699385c68e0956db439d96f09a4f8f2
   url: https://github.com/aquasecurity/trivy-operator.git
