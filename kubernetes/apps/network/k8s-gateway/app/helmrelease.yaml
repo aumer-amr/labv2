@@ -37,6 +37,13 @@ spec:
           - name: loop
           - name: reload
           - name: loadbalance
+      - zones:
+          - zone: _acme-challenge.unifi.aumer.dev
+        port: 1053
+        servicePort: 53
+        plugins:
+          - name: forward
+            parameters: . /etc/resolv.conf
     serviceType: LoadBalancer
     service:
       annotations:
