@@ -65,7 +65,7 @@ spec:
               OIDC_CLIENT_ID: mealie
               OIDC_CONFIGURATION_URL: https://idm.aumer.dev/oauth2/openid/mealie/.well-known/openid-configuration
               OIDC_PROVIDER_NAME: Kanidm
-              OIDC_USER_GROUP: amr@idm.aumer.dev
+              OIDC_USER_GROUP: mealie-users@idm.aumer.dev
               OIDC_ADMIN_GROUP: mealie-admins@idm.aumer.dev
               OIDC_SCOPES_OVERRIDE: openid profile email groups
             envFrom:
