@@ -43,7 +43,9 @@ spec:
         servicePort: 53
         plugins:
           - name: forward
-            parameters: . /etc/resolv.conf
+            parameters: . tls://1.1.1.1:853
+            configBlock: |-
+              tls_servername cloudflare-dns.com
     serviceType: LoadBalancer
     service:
       annotations:
