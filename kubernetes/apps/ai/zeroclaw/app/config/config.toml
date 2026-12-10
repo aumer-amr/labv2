@@ -253,8 +253,7 @@ max_run_history = 100
 [cron.cluster_monitor]
 name = "Cluster monitoring"
 job_type = "agent"
-# Verify credentials and stop the retired schedulers before enabling this job.
-enabled = false
+enabled = true
 prompt = "Call monitor_cycle__run exactly once with no arguments. Report its result. Never claim that monitoring succeeded unless the tool reports success. Do not retry a failed or skipped run."
 allowed_tools = ["monitor_cycle__run", "memini_monitor__memory_briefing", "memini_monitor__memory_recall", "memini_monitor__memory_remember"]
 uses_memory = false
@@ -264,8 +263,7 @@ schedule = { kind = "cron", expr = "*/15 * * * *", tz = "Europe/Amsterdam" }
 [cron.github_hooks]
 name = "GitHub webhook ranges"
 job_type = "agent"
-# Verify credentials and stop the retired schedulers before enabling this job.
-enabled = false
+enabled = true
 prompt = "Call github_hooks__run exactly once with no arguments. Report its result. The tool alone validates and applies the scoped Cloudflare update. Do not retry a failed or skipped run."
 allowed_tools = ["github_hooks__run", "memini_github_hooks__memory_briefing", "memini_github_hooks__memory_recall", "memini_github_hooks__memory_remember"]
 uses_memory = false

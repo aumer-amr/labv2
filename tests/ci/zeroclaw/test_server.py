@@ -151,7 +151,7 @@ class BoundaryTests(unittest.TestCase):
 
     def test_profiles_grant_only_their_work_and_jobs_have_one_owner(self):
         config = tomllib.loads((WORKFLOW.parent / 'app/config/config.toml').read_text())
-        self.assertFalse(config['cron']['cluster_monitor']['enabled'])
+        self.assertEqual(set(config['cron']), {'cluster_monitor', 'github_hooks'})
         expected = {'main': 'litellm', 'alerts': 'monitor', 'investigator': 'monitor',
                     'monitor': 'monitor_cycle', 'github_hooks': 'github_hooks'}
         self.assertEqual(set(config['agents']), set(expected))
@@ -182,7 +182,7 @@ class BoundaryTests(unittest.TestCase):
         for job in config['cron']:
             owners = [name for name, agent in config['agents'].items() if job in agent.get('cron_jobs', [])]
             self.assertEqual(len(owners), 1)
-            self.assertFalse(config['cron'][job]['enabled'], 'Verify credentials before enabling native jobs')
+            self.assertTrue(config['cron'][job]['enabled'])
             self.assertFalse(config['cron'][job]['uses_memory'])
         for name in ('monitor', 'github_hooks'):
             risk = config['risk_profiles'][config['agents'][name]['risk_profile']]

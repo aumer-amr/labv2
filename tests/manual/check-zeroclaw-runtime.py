@@ -237,11 +237,15 @@ try:
             sopdir.mkdir(parents=True)
             shutil.copyfile(WORKFLOW.parent / 'app/config/alertmanager.toml', sopdir / 'SOP.toml')
             config = config.replace('sops_dir = "/sops"', 'sops_dir = "' + directory + '/sops"')
+            # Keep unrelated schedules idle during isolated fixture runs.
+            for job in ('cluster_monitor', 'github_hooks'):
+                if job != mode or manual:
+                    start = config.index('[cron.' + job + ']')
+                    config = config[:start] + config[start:].replace('enabled = true', 'enabled = false', 1)
             if mode in ('cluster_monitor', 'github_hooks') and not manual:
                 # Exercise the actual scheduler tick, not just manual execution.
                 start = config.index('[cron.' + mode + ']')
                 before, section = config[:start], config[start:]
-                section = section.replace('enabled = false', 'enabled = true', 1)
                 import re
                 at = (datetime.now(timezone.utc) + timedelta(seconds=8)).isoformat()
                 section = re.sub(r'schedule = \{[^\n]+\}', 'schedule = { kind = "at", at = "' + at + '" }', section, count=1)
