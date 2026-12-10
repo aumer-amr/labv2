@@ -165,7 +165,7 @@ class BoundaryTests(unittest.TestCase):
         config = tomllib.loads((WORKFLOW.parent / 'app/config/config.toml').read_text())
         self.assertEqual(set(config['cron']), {'cluster_monitor', 'github_hooks'})
         expected = {'main': 'litellm', 'alerts': 'monitor', 'investigator': 'monitor',
-                    'monitor': 'monitor_cycle', 'github_hooks': 'github_hooks'}
+                    'monitor': 'monitor_cycle', 'github_hooks': 'github_hooks', 'echo_pilot': 'echo_pilot'}
         self.assertEqual(set(config['agents']), set(expected))
         default_runtime = config['runtime_profiles']['default']
         investigation_runtime = config['runtime_profiles']['investigation']
@@ -173,7 +173,7 @@ class BoundaryTests(unittest.TestCase):
         self.assertNotIn('max_context_tokens', default_runtime)
         for name, bundle in expected.items():
             agent = config['agents'][name]
-            self.assertEqual(agent['runtime_profile'], 'investigation' if name in ('investigator', 'alerts')
+            self.assertEqual(agent['runtime_profile'], 'investigation' if name in ('investigator', 'alerts', 'echo_pilot')
                              else 'default' if name == 'main' else 'automation')
             self.assertEqual(agent['mcp_bundles'], [bundle, 'memini_' + name])
             self.assertEqual(agent['skill_bundles'], ['baseline'])

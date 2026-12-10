@@ -1,0 +1,131 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: echo-status
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: echo-status
+  annotations:
+    configmap.reloader.stakater.com/reload: echo-status
+spec:
+  replicas: 1
+  selector:
+    matchLabels: &labels
+      app.kubernetes.io/name: echo-status
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      serviceAccountName: echo-status
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: reader
+          # Reuse the MCP SDK image from truenas-mcp.
+          # renovate: datasource=docker depName=ghcr.io/berriai/litellm
+          image: ghcr.io/berriai/litellm:1.113.1@sha256:e66ca4822ce39747f4e27137370bc426d49432d5f0097ea23dfc4aafa4980aab
+          command: ["python", "/reader/echo_status.py"]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: mcp
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: mcp
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: reader
+              mountPath: /reader
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: reader
+          configMap:
+            name: echo-status
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: echo-status
+spec:
+  selector:
+    app.kubernetes.io/name: echo-status
+  ports:
+    - port: 8080
+      targetPort: mcp
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: echo-status
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: echo-status
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: zeroclaw
+      ports:
+        - port: 8080
+          protocol: TCP
+  egress: []
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: echo-status-api
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: echo-status
+  egress:
+    - toEntities: [kube-apiserver]
+      toPorts:
+        - ports:
+            - port: "6443"
+              protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zeroclaw-to-echo-status
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: zeroclaw
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: echo-status
+      ports:
+        - port: 8080
+          protocol: TCP
