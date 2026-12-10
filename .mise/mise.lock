@@ -360,82 +360,82 @@ url = "https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_W
 url_api = "https://api.github.com/repos/charmbracelet/gum/releases/assets/585508763"
 
 [[tools.helm]]
-version = "4.3.2"
+version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["4.3.2"]
+specifiers = ["4.3.3"]
 
 [tools.helm."platforms.linux-arm64"]
-checksum = "sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0"
-url = "https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz"
+checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
 
 [tools.helm."platforms.linux-arm64-musl"]
-checksum = "sha256:df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0"
-url = "https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz"
+checksum = "sha256:4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+url = "https://get.helm.sh/helm-v4.3.3-linux-arm64.tar.gz"
 
 [tools.helm."platforms.linux-x64"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [tools.helm."platforms.linux-x64-musl"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [tools.helm."platforms.macos-arm64"]
-checksum = "sha256:6f3421de3a8cc2ac578c8cfb33b8edde290dde2871bc1bab12e24f2e5caeaa90"
-url = "https://get.helm.sh/helm-v4.3.2-darwin-arm64.tar.gz"
+checksum = "sha256:f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462"
+url = "https://get.helm.sh/helm-v4.3.3-darwin-arm64.tar.gz"
 
 [tools.helm."platforms.macos-x64"]
-checksum = "sha256:9e0068e9ae18c441d27388190ee7f53ae65eba44bfe910b40bdac44c4b51fa71"
-url = "https://get.helm.sh/helm-v4.3.2-darwin-amd64.tar.gz"
+checksum = "sha256:5507653dc84c6df03802241446486777b421737ea15cf16f5bc59db8b31244fe"
+url = "https://get.helm.sh/helm-v4.3.3-darwin-amd64.tar.gz"
 
 [tools.helm."platforms.windows-x64"]
-checksum = "sha256:03af0db72f7ba1108065365a21e2a9e581a6fdf9fd8191156373e17aab75e4dc"
-url = "https://get.helm.sh/helm-v4.3.2-windows-amd64.tar.gz"
+checksum = "sha256:b2cba65f8ec3de4f35ce499a1ea09774568cf8bca1b61569ef52bc67c5b8f011"
+url = "https://get.helm.sh/helm-v4.3.3-windows-amd64.tar.gz"
 
 [[tools.helmfile]]
-version = "1.8.6"
+version = "1.8.7"
 backend = "packslip:github.com/helmfile/helmfile"
-specifiers = ["1.8.6"]
+specifiers = ["1.8.7"]
 
 [tools.helmfile."platforms.linux-arm64"]
-checksum = "sha256:99badd01aeff4e0478e925f2d10c3307a4e9ce0630033c4a77629bdcaf27760d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_arm64.tar.gz"
+checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-arm64-musl"]
-checksum = "sha256:99badd01aeff4e0478e925f2d10c3307a4e9ce0630033c4a77629bdcaf27760d"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_arm64.tar.gz"
+checksum = "sha256:fe86044ea1499d1b2b4650ec73f8929371db162897c04b37263b3000e645bdd9"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-x64"]
-checksum = "sha256:2018c1c2a9a5f113f298565ad65199bde2a9c8f9b417a5237d998e55a8fd157b"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz"
+checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.linux-x64-musl"]
-checksum = "sha256:2018c1c2a9a5f113f298565ad65199bde2a9c8f9b417a5237d998e55a8fd157b"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_linux_amd64.tar.gz"
+checksum = "sha256:33ce9d7507fb631a59361fb78878e48050932326f26b8a1e3946d774b6623bc2"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_linux_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.macos-arm64"]
-checksum = "sha256:1f36688ab92407f2eaf0fdd2f2daeefadc202d62790e56f629c833c794c751e8"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_darwin_arm64.tar.gz"
+checksum = "sha256:221b3a8b169514e75510f378d1658571dec4f1e3742baadbb8e3661f8f19399e"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.macos-x64"]
-checksum = "sha256:78bc66043b6706675b23facc0cfb36d9a2930d63ac0368e9664c49a199c5bdb0"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_darwin_amd64.tar.gz"
+checksum = "sha256:11a5be75c8be7dc0d36e41a6b4f6bd2aa97ff899459f9b74888284abf689cd97"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_darwin_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
 [tools.helmfile."platforms.windows-x64"]
-checksum = "sha256:14ee9efcb0b7ae431d40ea5cdbe52a45975ed5035c968c6f57ae55ddfd21049c"
-url = "https://github.com/helmfile/helmfile/releases/download/v1.8.6/helmfile_1.8.6_windows_amd64.tar.gz"
+checksum = "sha256:d828af1d5ab46a34a2d7712837584d1032e53022fdda8acd99a86b43761a2f0a"
+url = "https://github.com/helmfile/helmfile/releases/download/v1.8.7/helmfile_1.8.7_windows_amd64.tar.gz"
 signer = "sigstore-oidc:https://github.com/helmfile/helmfile/.github/workflows/releaser.yaml"
 repository_ids = { repository = "474521466" }
 
@@ -694,38 +694,37 @@ url_api = "https://api.github.com/repos/evilmartians/lefthook/releases/assets/83
 provenance = "github-attestations"
 
 [[tools.node]]
-version = "26.14.0"
+version = "26.15.0"
 backend = "core:node"
-specifiers = ["26.14.0"]
+specifiers = ["26.15.0"]
 
 [tools.node."platforms.linux-arm64"]
-checksum = "sha256:206121672327663b8b41d73a3a72bd412f4e5d336aad55cbdb3abe4af06787c7"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-arm64.tar.gz"
+checksum = "sha256:7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz"
 
 [tools.node."platforms.linux-arm64-musl"]
-checksum = "sha256:1e922b2dfe8f04a58e8af7c1f77caf0e346a5095a9f84a928c8a10cbfcb91c0e"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0.tar.gz"
-install = "source"
+checksum = "sha256:0627d69272f0f6a5e039ab6181886a58fb61c2a4f01f7988c04393551133008c"
+url = "https://unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-arm64-musl.tar.gz"
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:a7fa9204c3f21869de0e3e6658ad8fbd119ade99de373d5791c3b72a7f34341c"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.gz"
+checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
 
 [tools.node."platforms.linux-x64-musl"]
-checksum = "sha256:fc9dc1fe503d016738415448e8514d163a2db632ba10a96185bfc618f401520c"
-url = "https://unofficial-builds.nodejs.org/download/release/v26.14.0/node-v26.14.0-linux-x64-musl.tar.gz"
+checksum = "sha256:533401eda25d4f517d668d1f93bc586eca1e120ca9d68f966518fd4268cfa352"
+url = "https://unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-x64-musl.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-arm64.tar.gz"
+checksum = "sha256:6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [tools.node."platforms.macos-x64"]
-checksum = "sha256:beb83702da2b17cef03a9b714ece776ccdc4cc424c21d6403e4f5d12d9a74ce8"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-darwin-x64.tar.gz"
+checksum = "sha256:4cb7bb2d4757f21159359588d340a77df31c6055af4948e0891de910474f7f06"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-x64.tar.gz"
 
 [tools.node."platforms.windows-x64"]
-checksum = "sha256:3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c"
-url = "https://nodejs.org/dist/v26.14.0/node-v26.14.0-win-x64.zip"
+checksum = "sha256:879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip"
 
 [[tools.shellcheck]]
 version = "0.12.0"
