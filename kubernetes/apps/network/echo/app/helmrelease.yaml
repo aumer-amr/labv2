@@ -8,20 +8,7 @@ spec:
     kind: OCIRepository
     name: echo
   interval: 1h
-  postRenderers:
-    - kustomize:
-        patches:
-          - target:
-              kind: Deployment
-              name: echo
-            patch: |-
-              - op: add
-                path: /spec/progressDeadlineSeconds
-                value: 150
   values:
-    image:
-      digest: ""
-      tag: drill-task300-missing-20261210
     nodeSelector:
       kubernetes.io/hostname: deathscythe
     podLabels:
