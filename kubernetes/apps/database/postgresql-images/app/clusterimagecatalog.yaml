@@ -8,10 +8,10 @@ spec:
     - major: 14
       image: ghcr.io/cloudnative-pg/postgresql:14.25-202611160820-minimal-trixie@sha256:f0ad956917f02d10a9fa74584f6a7f189f7da9b54d63571af85238c361080a28
     - major: 15
-      image: ghcr.io/cloudnative-pg/postgresql:15.20-202611300810-minimal-trixie@sha256:34a5726b8a144b9e8ba975cd862f1a21758cd739ca2c38b9af9ffc521ce714cd
+      image: ghcr.io/cloudnative-pg/postgresql:15.20-202612070809-minimal-trixie@sha256:06f76b558aab22d8500b09e5e3c04f0b748c8a84570ac4f3ffde3d2810bf6e1f
     - major: 16
-      image: ghcr.io/cloudnative-pg/postgresql:16.16-202611300810-minimal-trixie@sha256:6b2642e8a327036affcd89b5844a774621131b346119634b777bc49dc329c716
+      image: ghcr.io/cloudnative-pg/postgresql:16.16-202612070809-minimal-trixie@sha256:7476a580f4d3ba287256d572cef52061d1579d9c2c77f77865f96b0fae080364
     - major: 17
-      image: ghcr.io/cloudnative-pg/postgresql:17.12-202611300810-minimal-trixie@sha256:3bc61863eb51b3387a158060569d2512f75fbec6cf306ae8806b6bb9aeb8478c
+      image: ghcr.io/cloudnative-pg/postgresql:17.12-202612070809-minimal-trixie@sha256:46ba69bb6b160e48bb5faaffa172d3025200e65737cf5c9196750206eaa4be1b
     - major: 18
-      image: ghcr.io/cloudnative-pg/postgresql:18.7-202611300810-minimal-trixie@sha256:84dec7a9ef8f378ce785742f66dd5659ebcae8674c062298e74d8d3672dfebab
+      image: ghcr.io/cloudnative-pg/postgresql:18.7-202612070809-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
