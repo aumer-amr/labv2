@@ -22,15 +22,9 @@ spec:
             type: Exact
             value: /sop/alertmanager
           method: POST
-      filters:
-        - type: RequestHeaderModifier
-          requestHeaderModifier:
-            set:
-              - name: X-Webhook-Secret
-                value: "%REQ(Authorization)%"
       backendRefs:
         - name: zeroclaw
-          port: 42617
+          port: 42619
     - backendRefs:
         - name: zeroclaw
           port: 42617
