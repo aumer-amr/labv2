@@ -215,6 +215,17 @@ spec:
           protocol: TCP
   egress:
     - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ai
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: zeroclaw
+              app.kubernetes.io/name: zeroclaw
+      ports:
+        - port: 42620
+          protocol: TCP
+    - to:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: alertmanager
