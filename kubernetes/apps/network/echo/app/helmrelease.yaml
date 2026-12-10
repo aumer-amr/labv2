@@ -8,12 +8,7 @@ spec:
     kind: OCIRepository
     name: echo
   interval: 1h
-  # Let the pilot observe the real Deployment deadline before Helm rolls back.
-  timeout: 14m
   values:
-    image:
-      digest: ""
-      tag: drill-task300-missing-20261210
     nodeSelector:
       kubernetes.io/hostname: deathscythe
     podLabels:
