@@ -25,6 +25,10 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS deliveries (
     status TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY (incident, phase))"""
 
 
+class IncompleteGroup(ValueError):
+    """The sender must retain this group for redelivery."""
+
+
 def database():
     return sqlite3.connect(state.root() / "alert-intake.db", timeout=5)
 
@@ -48,8 +52,10 @@ def project(alert):
 
 def enqueue(body):
     alerts = body["alerts"]
-    if not isinstance(alerts, list) or not 1 <= len(alerts) <= 2048 or body.get("truncatedAlerts", 0):
-        raise ValueError("Invalid or truncated alert group")
+    if not isinstance(alerts, list) or not alerts:
+        raise ValueError("Invalid alert group")
+    if len(alerts) > 2048 or body.get("truncatedAlerts", 0):
+        raise IncompleteGroup("Incomplete alert group")
     rows = [project(a) for a in alerts]
     now = int(time.time())
     with closing(database()) as db, db:
@@ -143,14 +149,16 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.connection.settimeout(8)
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 1024*1024 or self.headers.get("Transfer-Encoding"):
+            if size > 1024 * 1024:
+                raise IncompleteGroup("Alert group exceeds intake limit")
+            if size <= 0 or self.headers.get("Transfer-Encoding"):
                 raise ValueError("Invalid envelope")
             enqueue(json.loads(self.rfile.read(size)))
+        except (IncompleteGroup, sqlite3.Error, OSError):
+            self.send_error(503)
+            return
         except (TypeError, KeyError, ValueError, AttributeError):
             self.send_error(400)
-            return
-        except (sqlite3.Error, OSError):
-            self.send_error(503)
             return
         self.send_response(202)
         self.send_header("Content-Length", "0")

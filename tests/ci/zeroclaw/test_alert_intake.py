@@ -56,6 +56,11 @@ class IntakeTests(unittest.TestCase):
                     self.assertEqual(conn.getresponse().status, status)
                     conn.close()
                     self.assertEqual(len(self.rows()), int(status == 202))
+                conn = HTTPConnection("127.0.0.1", server.server_port, timeout=3)
+                conn.request("POST", "/sop/alertmanager", json.dumps({"alerts": [self.alert], "truncatedAlerts": 3}),
+                             {"Authorization": "Bearer fixture"})
+                self.assertEqual(conn.getresponse().status, 503)
+                conn.close()
             finally:
                 server.shutdown()
                 server.server_close()
