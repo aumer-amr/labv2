@@ -51,7 +51,7 @@ def lock(name):
 
 
 def initialize():
-    for name in ("monitor", "github-hooks"):
+    for name in ("monitor", "github-hooks", "echo-shadow"):
         with lock(name):
             if (root() / (name + ".json")).exists():
                 read(name)

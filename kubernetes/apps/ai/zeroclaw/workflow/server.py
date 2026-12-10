@@ -6,11 +6,13 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import state
+import echo_watch
 import memory
 
 WORKFLOW = Path(__file__).resolve().parent
@@ -138,4 +140,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     state.initialize()
+    if os.environ.get("ECHO_SHADOW_ENABLED") == "true":
+        threading.Thread(target=echo_watch.run, name="echo-shadow", daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', 42618), Handler).serve_forever()

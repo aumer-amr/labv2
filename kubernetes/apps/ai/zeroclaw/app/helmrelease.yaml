@@ -108,6 +108,7 @@ spec:
               - python3
               - /workflow/server.py
             env:
+              ECHO_SHADOW_ENABLED: "true"
               HOME: /data
               TZ: Europe/Amsterdam
               PYTHONDONTWRITEBYTECODE: "1"

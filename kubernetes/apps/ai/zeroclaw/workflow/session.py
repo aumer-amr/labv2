@@ -11,7 +11,9 @@ from urllib.parse import urlencode, urlsplit
 LIMIT = 2_000_000
 
 
-def turn(base, session_id, prompt, timeout):
+def turn(base, session_id, prompt, timeout, *, agent="investigator"):
+    if agent not in ("investigator", "echo_pilot"):
+        raise ValueError("Unsupported investigation agent")
     url = urlsplit(base)
     if url.scheme != 'http' or url.hostname != '127.0.0.1':
         raise ValueError('The monitoring runtime must use loopback')
@@ -47,7 +49,7 @@ def turn(base, session_id, prompt, timeout):
                 sock.sendall(header + mask + bytes(byte ^ mask[i % 4] for i, byte in enumerate(data)))
 
             key = base64.b64encode(os.urandom(16)).decode()
-            query = urlencode({'agent': 'investigator', 'session_id': session_id})
+            query = urlencode({'agent': agent, 'session_id': session_id})
             request = (f'GET /ws/chat?{query} HTTP/1.1\r\nHost: {url.netloc}\r\n'
                        f'Upgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n'
                        'Sec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: zeroclaw.v1\r\n\r\n')

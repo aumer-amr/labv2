@@ -3,6 +3,7 @@
 import http.client
 import json
 import os
+import re
 import ssl
 from pathlib import Path
 
@@ -39,6 +40,12 @@ def project(obj):
               "ready": observed.get("readyReplicas", 0), "available": observed.get("availableReplicas", 0)}
     if any(type(value) is not int or value < 0 for value in fields.values()):
         raise ValueError("Incomplete status")
+    revision = meta.get("annotations", {}).get("deployment.kubernetes.io/revision", "")
+    if re.fullmatch(r"[1-9][0-9]{0,15}", revision):
+        fields["revision"] = int(revision)
+    deadline = obj["spec"].get("progressDeadlineSeconds")
+    if type(deadline) is int and deadline > 0:
+        fields["progressDeadlineSeconds"] = deadline
     return {"namespace": "network", "workload": "echo", **fields}
 
 
