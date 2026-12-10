@@ -31,6 +31,25 @@ spec:
         - port: 53
           protocol: TCP
 ---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: k8s-gateway-unifi-acme
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: k8s-gateway
+      app.kubernetes.io/name: k8s-gateway
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 1.1.1.1/32
+      ports:
+        - port: 853
+          protocol: TCP
+---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
