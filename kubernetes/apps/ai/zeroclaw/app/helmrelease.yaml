@@ -108,6 +108,11 @@ spec:
               - python3
               - /workflow/server.py
             env:
+              ALERT_HOOK_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: zeroclaw-secret
+                    key: HOOK_TOKEN
               ECHO_SHADOW_ENABLED: "true"
               HOME: /data
               TZ: Europe/Amsterdam
@@ -243,6 +248,8 @@ spec:
         ports:
           http:
             port: 42617
+          alerts:
+            port: 42619
     persistence:
       data:
         existingClaim: zeroclaw
@@ -254,6 +261,9 @@ spec:
             automation:
               - path: /data
                 subPath: automation
+              - path: /native-sop
+                subPath: agent/.zeroclaw/data/sop
+                readOnly: true
             config:
               - path: /bootstrap
       config:

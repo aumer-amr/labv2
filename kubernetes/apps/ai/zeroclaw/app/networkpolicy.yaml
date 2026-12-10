@@ -21,6 +21,8 @@ spec:
       ports:
         - port: 42617
           protocol: TCP
+        - port: 42619
+          protocol: TCP
   egress:
     - to:
         - namespaceSelector:

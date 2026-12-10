@@ -23,6 +23,7 @@ configMapGenerator:
       - SOP.toml=config/alertmanager.toml
   - name: zeroclaw-workflow
     files:
+      - alert_intake.py=../workflow/alert_intake.py
       - echo_watch.py=../workflow/echo_watch.py
       - state.py=../workflow/state.py
       - mealie.py=../workflow/mealie.py

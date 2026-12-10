@@ -12,6 +12,7 @@ import tomllib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import state
+import alert_intake
 import echo_watch
 import memory
 
@@ -142,6 +143,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     state.initialize()
+    if "ALERT_HOOK_TOKEN" in os.environ:
+        alert_intake.start()
     if os.environ.get("ECHO_SHADOW_ENABLED") == "true":
         threading.Thread(target=echo_watch.run, name="echo-shadow", daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', 42618), Handler).serve_forever()
