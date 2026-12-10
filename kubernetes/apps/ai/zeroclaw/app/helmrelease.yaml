@@ -117,6 +117,11 @@ spec:
                   secretKeyRef:
                     name: memini-secret
                     key: MEMINI_API_KEY
+              MEALIE_API_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: zeroclaw-mealie-secret
+                    key: token
               PUBLICATION_API_KEY:
                 valueFrom:
                   secretKeyRef:

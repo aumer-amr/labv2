@@ -1,4 +1,4 @@
-"""Two fixed loopback MCP tools for ZeroClaw's native scheduled agents."""
+"""Fixed loopback MCP tools for ZeroClaw's native scheduled agents."""
 import json
 import os
 from pathlib import Path
@@ -18,13 +18,15 @@ import memory
 WORKFLOW = Path(__file__).resolve().parent
 CONFIG = Path('/config/config.toml')
 JOBS = {
+    '/mealie-preview': ('mealie_preview', 'mealie.py', 90, 86400),
     '/monitor': ('cluster_monitor', 'monitor.py', 540, 900),
     '/github-hooks': ('github_hooks', 'github_hooks.py', 240, 3600),
 }
-COMMON_ENV = ('PATH', 'HOME', 'TZ', 'AUTOMATION_STATE_DIR', 'PUBLICATION_API_KEY')
+COMMON_ENV = ('PATH', 'HOME', 'TZ', 'AUTOMATION_STATE_DIR')
 JOB_ENV = {
-    '/monitor': ('LANGFUSE_PUBLIC_KEY', 'LANGFUSE_SECRET_KEY'),
-    '/github-hooks': ('CLOUDFLARE_WAF_API_TOKEN',),
+    '/mealie-preview': ('MEALIE_API_TOKEN',),
+    '/monitor': ('PUBLICATION_API_KEY', 'LANGFUSE_PUBLIC_KEY', 'LANGFUSE_SECRET_KEY'),
+    '/github-hooks': ('PUBLICATION_API_KEY', 'CLOUDFLARE_WAF_API_TOKEN',),
 }
 
 

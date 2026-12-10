@@ -23,6 +23,17 @@ spec:
           protocol: TCP
   egress:
     - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: home
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mealie
+              app.kubernetes.io/instance: mealie
+      ports:
+        - port: 9000
+          protocol: TCP
+    - to:
         - podSelector:
             matchLabels:
               app.kubernetes.io/instance: memini

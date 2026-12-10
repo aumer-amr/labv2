@@ -25,6 +25,7 @@ configMapGenerator:
     files:
       - echo_watch.py=../workflow/echo_watch.py
       - state.py=../workflow/state.py
+      - mealie.py=../workflow/mealie.py
       - monitor.py=../workflow/monitor.py
       - session.py=../workflow/session.py
       - github_hooks.py=../workflow/github_hooks.py

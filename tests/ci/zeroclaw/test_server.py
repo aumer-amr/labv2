@@ -163,9 +163,9 @@ class BoundaryTests(unittest.TestCase):
 
     def test_profiles_grant_only_their_work_and_jobs_have_one_owner(self):
         config = tomllib.loads((WORKFLOW.parent / 'app/config/config.toml').read_text())
-        self.assertEqual(set(config['cron']), {'cluster_monitor', 'github_hooks'})
+        self.assertEqual(set(config['cron']), {'cluster_monitor', 'github_hooks', 'mealie_preview'})
         expected = {'main': 'litellm', 'alerts': 'monitor', 'investigator': 'monitor',
-                    'monitor': 'monitor_cycle', 'github_hooks': 'github_hooks', 'echo_pilot': 'echo_pilot'}
+                    'monitor': 'monitor_cycle', 'github_hooks': 'github_hooks', 'echo_pilot': 'echo_pilot', 'mealie_preview': 'mealie_preview'}
         self.assertEqual(set(config['agents']), set(expected))
         default_runtime = config['runtime_profiles']['default']
         investigation_runtime = config['runtime_profiles']['investigation']
@@ -196,7 +196,7 @@ class BoundaryTests(unittest.TestCase):
             self.assertEqual(len(owners), 1)
             self.assertTrue(config['cron'][job]['enabled'])
             self.assertFalse(config['cron'][job]['uses_memory'])
-        for name in ('monitor', 'github_hooks'):
+        for name in ('monitor', 'github_hooks', 'mealie_preview'):
             risk = config['risk_profiles'][config['agents'][name]['risk_profile']]
             memory_tools = ['memini_' + name + '__' + tool for tool in ('memory_briefing', 'memory_recall', 'memory_remember')]
             self.assertEqual(risk['allowed_tools'], [expected[name] + '__run'] + memory_tools)

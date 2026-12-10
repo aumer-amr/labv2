@@ -238,7 +238,7 @@ try:
             shutil.copyfile(WORKFLOW.parent / 'app/config/alertmanager.toml', sopdir / 'SOP.toml')
             config = config.replace('sops_dir = "/sops"', 'sops_dir = "' + directory + '/sops"')
             # Keep unrelated schedules idle during isolated fixture runs.
-            for job in ('cluster_monitor', 'github_hooks'):
+            for job in ('cluster_monitor', 'github_hooks', 'mealie_preview'):
                 if job != mode or manual:
                     start = config.index('[cron.' + job + ']')
                     config = config[:start] + config[start:].replace('enabled = true', 'enabled = false', 1)
