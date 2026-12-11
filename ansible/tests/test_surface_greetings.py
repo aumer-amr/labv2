@@ -2,6 +2,7 @@
 """Exercise reporter recovery and the actual HA greeting templates offline."""
 
 from datetime import datetime, timedelta
+import ast
 import json
 from pathlib import Path
 import sys
@@ -136,6 +137,38 @@ class GreetingTests(unittest.TestCase):
                          holiday_events={}, weather_forecast={})
         variables.update(values)
         return self.env.from_string(MESSAGE).render(**variables).strip()
+
+    def test_briefing_reads_only_today_in_home_timezone(self):
+        items = [{"summary": "Bins", "due": "2026-10-12T22:30:00+00:00"},
+                 {"summary": "Shop", "due": "2026-10-13"},
+                 {"summary": "Later", "due": "2026-10-14"}, {"summary": "Undated"}]
+        tasks = {"todo.todo": {"items": items}}
+        self.assertTrue(self.render(open_tasks=tasks).endswith("Today's tasks: 00:30, Bins. Shop."))
+        self.assertEqual(self.render(morning=False, welcome=True, open_tasks=tasks), "Welcome home, Sem.")
+
+    def test_dispatch_reads_current_open_items_and_matches_one_absolute_minute(self):
+        actions = SPEC["automations"]["surface_task_reminders"]["actions"]
+        self.assertEqual(actions[0]["data"], {"status": "needs_action"})
+        template = self.env.from_string(actions[1]["variables"]["due_tasks"])
+        due = "2026-10-25T02:30:00+01:00"
+        items = [dict(uid="a", summary="Bins", due=due), dict(uid="b", summary="Bins", due=due),
+                 dict(uid="early", due="2026-10-25T02:30:00+02:00"), dict(uid="all", due="2026-10-25"),
+                 dict(uid="undated"), dict(uid="later", due="2026-10-25T02:31:00+01:00")]
+        def dispatch(current, minute):
+            result = template.render(open_tasks={"todo.todo": {"items": current}},
+                                     trigger=SimpleNamespace(now=datetime.fromisoformat(minute)))
+            return [item["uid"] for item in ast.literal_eval(result)]
+        self.assertEqual(dispatch(items, due), ["a", "b"])
+        self.assertEqual(dispatch(items[1:], due), ["b"])
+        self.assertEqual(dispatch(items, "2026-10-25T00:00:00+02:00"), [])
+        speech, notifications = actions[-1]["parallel"]
+        self.assertEqual(speech["action"], "tts.speak")
+        notify = notifications["repeat"]["sequence"][0]
+        self.assertEqual(notify["action"], "notify.mobile_app_sm_s928b")
+        done = self.env.from_string(notify["data"]["data"]["actions"][0]["action"])
+        self.assertEqual(done.render(repeat={"item": items[1]}), "SURFACE_TASK_DONE_b")
+        update = SPEC["automations"]["surface_task_done"]["actions"][-1]
+        self.assertEqual(update["data"], {"item": "{{ uid }}", "status": "completed"})
 
     def test_welcome_alone_and_combined_greeting(self):
         self.assertEqual(self.render(morning=False, welcome=True), "Welcome home, Sem.")

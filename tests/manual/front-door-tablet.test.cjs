@@ -7,8 +7,8 @@ const vm = require("node:vm");
 const repo = path.join(__dirname, "../..");
 const source = fs.readFileSync(path.join(repo, "raw/home-assistant/front-door-tablet.js"), "utf8");
 const config = require("../../raw/home-assistant/front-door-dashboard.json").views[0].cards[0];
-const { eventRows, collectionRows } = vm.runInNewContext(
-  source + "\n({ eventRows, collectionRows })",
+const { eventRows, collectionRows, taskRows, SurfaceAddTask } = vm.runInNewContext(
+  source + "\n({ eventRows, collectionRows, taskRows, SurfaceAddTask })",
   {
     document: { createElement: () => ({}) },
     HTMLElement: class {},
@@ -66,6 +66,83 @@ test("bins keep today's tied pickups first and ignore invalid and past dates", (
       ["Paper", 0],
       ["PMD", null],
       ["Residual", null],
+    ],
+  );
+});
+
+test("save distinguishes date-only and explicit midnight and retains failed input", async () => {
+  const form = new SurfaceAddTask();
+  const button = {},
+    output = {};
+  const elements = {
+    title: { value: " Bins " },
+    date: { value: "2026-12-11" },
+    time: { value: "" },
+  };
+  let resets = 0;
+  form.form = {
+    elements,
+    querySelector: (key) => (key === "button" ? button : output),
+    reset: () => resets++,
+  };
+  let data;
+  form.hass = {
+    callService: async (domain, service, fields) => {
+      assert.equal(domain + "." + service, "todo.add_item");
+      data = fields;
+    },
+  };
+  await form.save();
+  assert.equal(data.item, "Bins");
+  assert.equal(data.due_date, "2026-12-11");
+  assert.equal(data.due_datetime, undefined);
+  assert.equal(output.textContent, "Task saved.");
+  elements.date.value = "2026-12-12";
+  elements.time.value = "00:00";
+  await form.save();
+  assert.equal(data.due_datetime, "2026-12-12T00:00:00");
+  assert.equal(data.due_date, undefined);
+  form.hass.callService = async () => {
+    throw Error();
+  };
+  await form.save();
+  assert.equal(resets, 2);
+  assert.equal(output.textContent, "Could not save the task.");
+  assert.equal(button.disabled, false);
+});
+
+test("the read-only Tasks tile sits between Calendar and Bins and orders open tasks", () => {
+  const tile = source.split('id="calendar"')[1].split('id="bins"')[0];
+  assert.match(tile, /id="tasks"/);
+  assert.doesNotMatch(tile, /<(input|button|form)\b/);
+  const zone = "Europe/Amsterdam";
+  const time = new Intl.DateTimeFormat("en-GB", {
+    timeZone: zone,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const date = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+  });
+  const items = [
+    ["Undated", null],
+    ["Later", "2026-12-13"],
+    ["Today", "2026-12-11"],
+    ["Early", "2026-12-11T08:00:00Z"],
+    ["Now", "2026-12-11T09:00:00Z"],
+  ].map(([summary, due]) => ({ summary, due, status: "needs_action" }));
+  items.push({ summary: "Finished", status: "completed" });
+  const rows = taskRows(items, new Date("2026-12-11T09:00:01Z"), zone, time, date);
+  assert.deepEqual(
+    Array.from(rows, (r) => [r.name, r.label]),
+    [
+      ["Early", "Overdue · Today · 09:00"],
+      ["Now", "Today · 10:00"],
+      ["Today", "Today"],
+      ["Later", "13 Dec"],
+      ["Undated", "No date"],
     ],
   );
 });

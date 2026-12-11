@@ -59,7 +59,7 @@ template.innerHTML = `
   .clock { font-size: clamp(24px, 3vw, 38px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
   .greeting { margin: 10px 0 0; font-size: clamp(48px, 7vw, 106px); line-height: 1.02; letter-spacing: -.045em; }
   .weather { margin: 12px 0 0; color: var(--muted); font-size: clamp(16px, 2vw, 23px); }
-  .tiles { display: grid; grid-template-columns: 1.35fr 1fr 1.1fr .8fr; gap: 7px; align-items: start; }
+  .tiles { display: grid; grid-template-columns: 1.35fr 1.35fr 1fr 1.1fr .8fr; gap: 7px; align-items: start; }
   .tile { position: relative; min-width: 0; }
   .tile[open] { z-index: 1; }
   .tile-face {
@@ -180,6 +180,14 @@ template.innerHTML = `
       </summary>
       <ul class="readings calendar-list" id="event-details" aria-label="Calendar for the next seven days"></ul>
     </details>
+    <details class="tile" id="tasks" name="dashboard-tile">
+      <summary class="tile-face tile-face-with-rows">
+        <span class="tile-name">Tasks</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 3-4m3 3h10M3 13l2 2 3-4m3 3h10M3 20l2 2 3-4m3 3h10"/></svg>
+        <span class="tile-rows" id="task-summary">Loading tasks…</span>
+      </summary>
+      <ul class="readings calendar-list" id="task-details" aria-label="Open tasks"></ul>
+    </details>
     <details class="tile" id="bins" name="dashboard-tile">
       <summary class="tile-face"><span><span class="tile-name">Bins</span><span class="tile-value" id="bin-summary">Loading pickups…</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16m-10 0V3h4v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
@@ -268,6 +276,26 @@ function eventRows(events, today, timeZone) {
       Number(b.allDay) - Number(a.allDay) ||
       a.timestamp - b.timestamp,
   );
+}
+
+function taskRows(items, now, zone, timeFormat, dateFormat) {
+  const today = dayKey(now, zone);
+  const rows = [];
+  for (const item of items) {
+    if (item.status !== "needs_action") continue;
+    const timed = item.due && item.due.length > 10;
+    const timestamp = timed ? Date.parse(item.due) : Infinity;
+    const day = timed ? dayKey(new Date(timestamp), zone) : item.due;
+    const overdue = day < today || (timed && timestamp < Math.floor(now.getTime() / 60000) * 60000);
+    let label = "No date";
+    if (day) {
+      label = day === today ? "Today" : dateFormat.format(new Date(day));
+      if (timed) label += " · " + timeFormat.format(timestamp);
+      if (overdue) label = "Overdue · " + label;
+    }
+    rows.push({ name: item.summary, label, day: day || "9999-99-99", timestamp });
+  }
+  return rows.sort((a, b) => a.day.localeCompare(b.day) || a.timestamp - b.timestamp);
 }
 
 function row(name, detail, inTile = false) {
@@ -460,6 +488,30 @@ class FrontDoorTablet extends HTMLElement {
       this.renderWeather();
     }
     if (this.events) this.renderCalendar(now);
+    this.loadTasks(this.session);
+  }
+
+  async loadTasks(session) {
+    const request = (session.taskRequest = Symbol());
+    let rows = [];
+    let empty = "No open tasks";
+    try {
+      const { items } = await this._hass.callWS({ type: "todo/item/list", entity_id: "todo.todo" });
+      const state = this._hass.states["todo.todo"]?.state;
+      if (!state || ["unknown", "unavailable"].includes(state)) empty = "Tasks unavailable";
+      else rows = taskRows(items, new Date(), this.timeZone, this.timeFormat, this.shortDateFormat);
+    } catch {
+      empty = "Tasks unavailable";
+    }
+    if (session !== this.session || request !== session.taskRequest) return;
+    const summary = this.shadowRoot.getElementById("task-summary");
+    const details = this.shadowRoot.getElementById("task-details");
+    summary.replaceChildren(...rows.slice(0, 3).map((task) => row(task.name, task.label, true)));
+    details.replaceChildren(...rows.map((task) => row(task.name, task.label)));
+    if (!rows.length) {
+      summary.textContent = empty;
+      details.append(row(empty, ""));
+    }
   }
 
   renderTheme() {
@@ -722,3 +774,62 @@ class FrontDoorTablet extends HTMLElement {
 }
 
 customElements.define("front-door-tablet", FrontDoorTablet);
+
+class SurfaceAddTask extends HTMLElement {
+  setConfig() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <style>
+        form { display: grid; gap: 1rem; padding: 1rem; max-width: 24rem; margin: auto; }
+        label { display: grid; gap: .25rem; }
+        input, button { font: inherit; min-height: 44px; }
+      </style>
+      <ha-card><form>
+        <h1>Add task</h1>
+        <label>Title<input name="title" required></label>
+        <label>Date<input name="date" type="date" required></label>
+        <label>Time (optional)<input name="time" type="time"></label>
+        <button>Save</button><output role="status"></output>
+      </form></ha-card>`;
+    this.form = root.querySelector("form");
+    this.form.elements.date.value = dayKey(new Date(), "Europe/Amsterdam");
+    this.form.onsubmit = (event) => {
+      event.preventDefault();
+      this.save();
+    };
+  }
+
+  async save() {
+    const { title, date, time } = this.form.elements;
+    const button = this.form.querySelector("button");
+    const status = this.form.querySelector("output");
+    if (button.disabled) return;
+    if (!title.value.trim()) {
+      status.textContent = "Enter a title.";
+      title.focus();
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "";
+    try {
+      const due = time.value
+        ? { due_datetime: date.value + "T" + time.value + ":00" }
+        : { due_date: date.value };
+      await this.hass.callService("todo", "add_item", {
+        entity_id: "todo.todo",
+        item: title.value.trim(),
+        ...due,
+      });
+      status.textContent = "Task saved.";
+      this.form.reset();
+      date.value = dayKey(new Date(), "Europe/Amsterdam");
+    } catch {
+      status.textContent = "Could not save the task.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+}
+
+customElements.define("surface-add-task", SurfaceAddTask);

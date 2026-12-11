@@ -305,7 +305,8 @@
             "personal_events": {},
             "birthday_events": {},
             "holiday_events": {},
-            "weather_forecast": {}
+            "weather_forecast": {},
+            "open_tasks": {}
           }
         },
         {
@@ -366,12 +367,23 @@
               },
               "response_variable": "weather_forecast",
               "continue_on_error": true
+            },
+            {
+              "action": "todo.get_items",
+              "target": {
+                "entity_id": "todo.todo"
+              },
+              "data": {
+                "status": "needs_action"
+              },
+              "response_variable": "open_tasks",
+              "continue_on_error": true
             }
           ]
         },
         {
           "variables": {
-            "message": "{% set out = namespace(parts=[]) %}\n{% if welcome %}{% set out.parts = out.parts + ['Welcome home, Sem.'] %}{% endif %}\n{% if morning %}\n  {% set out.parts = out.parts + ['Good morning, Sem.'] %}\n  {% set local_now = now() %}\n  {% set out.parts = out.parts + ['Today is ' ~ local_now.strftime('%A, %B %-d') ~ '.', 'The time is ' ~ local_now.strftime('%H:%M') ~ '.'] %}\n  {% set forecasts = (weather_forecast or {}).get('weather.buienradar', {}).get('forecast', []) %}\n  {% for day in forecasts if (as_timestamp(day.datetime, 0) | timestamp_custom('%Y-%m-%d', true)) == local_now.strftime('%Y-%m-%d') %}\n    {% if loop.first %}\n      {% set condition = day.get('condition') %}\n      {% set labels = {'partlycloudy': 'partly cloudy', 'pouring': 'heavy rain', 'lightning': 'thunderstorms', 'lightning-rainy': 'thunderstorms with rain', 'snowy-rainy': 'rain and snow', 'windy-variant': 'windy and cloudy', 'exceptional': 'unusual conditions'} %}\n      {% if condition and condition not in ['unknown', 'unavailable'] %}\n        {% set out.parts = out.parts + [\"Today's weather is \" ~ labels.get(condition, condition) ~ '.'] %}\n      {% endif %}\n      {% set unit = {'°C': ' Celsius', '°F': ' Fahrenheit'}.get(state_attr('weather.buienradar', 'temperature_unit'), '') %}\n      {% for key, label in [('temperature', 'High'), ('templow', 'Low')] %}\n        {% if is_number(day.get(key)) %}\n          {% set out.parts = out.parts + [label ~ ' of ' ~ day[key] ~ ' degrees' ~ unit ~ '.'] %}\n        {% endif %}\n      {% endfor %}\n    {% endif %}\n  {% endfor %}\n  {% set agenda = namespace(events=[]) %}\n  {% for result in [personal_events, birthday_events, holiday_events] %}\n    {% for cal, response in result.items() %}\n      {% for event in response.get('events', []) %}\n        {% if as_timestamp(event.end, 0) > as_timestamp(now()) %}\n          {% set agenda.events = agenda.events + [dict(start=as_timestamp(event.start, 0), all_day=(event.start | length == 10), summary=event.summary)] %}\n        {% endif %}\n      {% endfor %}\n    {% endfor %}\n  {% endfor %}\n  {% if agenda.events %}\n    {% set out.parts = out.parts + [\"On today's agenda:\"] %}\n    {% for event in agenda.events | sort(attribute='start') %}\n      {% set when = 'All day' if event.all_day else event.start | timestamp_custom('%H:%M', true) %}\n      {% set out.parts = out.parts + [when ~ ', ' ~ event.summary ~ '.'] %}\n    {% endfor %}\n  {% endif %}\n  {% for stream, label in [('gft','food and garden waste'),('papier','paper'),('pmd','plastic, metal and drink cartons'),('restafval','residual waste')] %}\n    {% set entity = 'sensor.afvalbeheer_circulus_circulus_' ~ stream %}\n    {% set days = state_attr(entity, 'Days_until') %}\n    {% if states(entity) not in ['unknown','unavailable'] and days is not none and is_number(days) and days | int(-1) in [0,1] and state_attr(entity, 'Sort_date') | string == (now() + timedelta(days=days | int)).strftime('%Y%m%d') %}\n      {% set when = 'today' if days | int == 0 else 'tomorrow' %}\n      {% set out.parts = out.parts + ['The ' ~ label ~ ' bin is collected ' ~ when ~ '.'] %}\n    {% endif %}\n  {% endfor %}\n{% endif %}\n{{ out.parts | join(' ') }}"
+            "message": "{% set out = namespace(parts=[]) %}\n{% if welcome %}{% set out.parts = out.parts + ['Welcome home, Sem.'] %}{% endif %}\n{% if morning %}\n  {% set out.parts = out.parts + ['Good morning, Sem.'] %}\n  {% set local_now = now() %}\n  {% set out.parts = out.parts + ['Today is ' ~ local_now.strftime('%A, %B %-d') ~ '.', 'The time is ' ~ local_now.strftime('%H:%M') ~ '.'] %}\n  {% set forecasts = (weather_forecast or {}).get('weather.buienradar', {}).get('forecast', []) %}\n  {% for day in forecasts if (as_timestamp(day.datetime, 0) | timestamp_custom('%Y-%m-%d', true)) == local_now.strftime('%Y-%m-%d') %}\n    {% if loop.first %}\n      {% set condition = day.get('condition') %}\n      {% set labels = {'partlycloudy': 'partly cloudy', 'pouring': 'heavy rain', 'lightning': 'thunderstorms', 'lightning-rainy': 'thunderstorms with rain', 'snowy-rainy': 'rain and snow', 'windy-variant': 'windy and cloudy', 'exceptional': 'unusual conditions'} %}\n      {% if condition and condition not in ['unknown', 'unavailable'] %}\n        {% set out.parts = out.parts + [\"Today's weather is \" ~ labels.get(condition, condition) ~ '.'] %}\n      {% endif %}\n      {% set unit = {'°C': ' Celsius', '°F': ' Fahrenheit'}.get(state_attr('weather.buienradar', 'temperature_unit'), '') %}\n      {% for key, label in [('temperature', 'High'), ('templow', 'Low')] %}\n        {% if is_number(day.get(key)) %}\n          {% set out.parts = out.parts + [label ~ ' of ' ~ day[key] ~ ' degrees' ~ unit ~ '.'] %}\n        {% endif %}\n      {% endfor %}\n    {% endif %}\n  {% endfor %}\n  {% set agenda = namespace(events=[]) %}\n  {% for result in [personal_events, birthday_events, holiday_events] %}\n    {% for cal, response in result.items() %}\n      {% for event in response.get('events', []) %}\n        {% if as_timestamp(event.end, 0) > as_timestamp(now()) %}\n          {% set agenda.events = agenda.events + [dict(start=as_timestamp(event.start, 0), all_day=(event.start | length == 10), summary=event.summary)] %}\n        {% endif %}\n      {% endfor %}\n    {% endfor %}\n  {% endfor %}\n  {% if agenda.events %}\n    {% set out.parts = out.parts + [\"On today's agenda:\"] %}\n    {% for event in agenda.events | sort(attribute='start') %}\n      {% set when = 'All day' if event.all_day else event.start | timestamp_custom('%H:%M', true) %}\n      {% set out.parts = out.parts + [when ~ ', ' ~ event.summary ~ '.'] %}\n    {% endfor %}\n  {% endif %}\n  {% for stream, label in [('gft','food and garden waste'),('papier','paper'),('pmd','plastic, metal and drink cartons'),('restafval','residual waste')] %}\n    {% set entity = 'sensor.afvalbeheer_circulus_circulus_' ~ stream %}\n    {% set days = state_attr(entity, 'Days_until') %}\n    {% if states(entity) not in ['unknown','unavailable'] and days is not none and is_number(days) and days | int(-1) in [0,1] and state_attr(entity, 'Sort_date') | string == (now() + timedelta(days=days | int)).strftime('%Y%m%d') %}\n      {% set when = 'today' if days | int == 0 else 'tomorrow' %}\n      {% set out.parts = out.parts + ['The ' ~ label ~ ' bin is collected ' ~ when ~ '.'] %}\n    {% endif %}\n  {% endfor %}\n  {% set tasks = namespace(parts=[]) %}\n  {% for item in (open_tasks | default({}, true)).get('todo.todo', {}).get('items', []) if item.due is defined and item.due %}\n    {% set timed = item.due | length > 10 %}\n    {% set day = as_timestamp(item.due) | timestamp_custom('%Y-%m-%d', true) if timed else item.due %}\n    {% if day == local_now.strftime('%Y-%m-%d') %}\n      {% set time = as_timestamp(item.due) | timestamp_custom('%H:%M', true) ~ ', ' if timed else '' %}\n      {% set tasks.parts = tasks.parts + [time ~ item.summary ~ '.'] %}\n    {% endif %}\n  {% endfor %}\n  {% if tasks.parts %}{% set out.parts = out.parts + [\"Today's tasks:\"] + tasks.parts %}{% endif %}\n{% endif %}\n{{ out.parts | join(' ') }}"
           }
         },
         {
@@ -490,6 +502,126 @@
               "continue_on_timeout": true
             }
           ]
+        }
+      ]
+    },
+    "surface_task_reminders": {
+      "alias": "Surface: Tasks due this minute",
+      "mode": "parallel",
+      "triggers": [
+        {
+          "trigger": "time_pattern",
+          "minutes": "*",
+          "seconds": "0"
+        }
+      ],
+      "actions": [
+        {
+          "action": "todo.get_items",
+          "target": {
+            "entity_id": "todo.todo"
+          },
+          "data": {
+            "status": "needs_action"
+          },
+          "response_variable": "open_tasks"
+        },
+        {
+          "variables": {
+            "due_tasks": "{% set found = namespace(items=[]) %}\n{% for item in open_tasks['todo.todo']['items'] if item.due is defined and item.due and item.due | length > 10 %}\n  {% if as_timestamp(item.due) // 60 == as_timestamp(trigger.now) // 60 %}\n    {% set found.items = found.items + [item] %}\n  {% endif %}\n{% endfor %}\n{{ found.items }}"
+          }
+        },
+        {
+          "condition": "template",
+          "value_template": "{{ due_tasks | length > 0 }}"
+        },
+        {
+          "parallel": [
+            {
+              "action": "tts.speak",
+              "target": {
+                "entity_id": "tts.piper"
+              },
+              "data": {
+                "media_player_entity_id": "media_player.surface",
+                "message": "Tasks due now: {{ due_tasks | map(attribute='summary') | join('. ') }}.",
+                "language": "en_US",
+                "cache": false
+              }
+            },
+            {
+              "repeat": {
+                "for_each": "{{ due_tasks }}",
+                "sequence": [
+                  {
+                    "action": "notify.mobile_app_sm_s928b",
+                    "continue_on_error": true,
+                    "data": {
+                      "title": "Task due",
+                      "message": "{{ repeat.item.summary }}",
+                      "data": {
+                        "tag": "surface-task-{{ repeat.item.uid }}",
+                        "clickAction": "/todo?entity_id=todo.todo",
+                        "actions": [
+                          {
+                            "action": "SURFACE_TASK_DONE_{{ repeat.item.uid }}",
+                            "title": "Done"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "surface_task_done": {
+      "alias": "Surface: Complete task from Android",
+      "mode": "queued",
+      "triggers": [
+        {
+          "trigger": "event",
+          "event_type": "mobile_app_notification_action"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "template",
+          "value_template": "{{ (trigger.event.data.action | default('')).startswith('SURFACE_TASK_DONE_') }}"
+        }
+      ],
+      "actions": [
+        {
+          "action": "todo.get_items",
+          "target": {
+            "entity_id": "todo.todo"
+          },
+          "data": {
+            "status": "needs_action"
+          },
+          "response_variable": "open_tasks"
+        },
+        {
+          "variables": {
+            "uid": "{{ trigger.event.data.action.removeprefix('SURFACE_TASK_DONE_') }}"
+          }
+        },
+        {
+          "condition": "template",
+          "value_template": "{{ uid in open_tasks['todo.todo']['items'] | map(attribute='uid') | list }}"
+        },
+        {
+          "action": "todo.update_item",
+          "target": {
+            "entity_id": "todo.todo"
+          },
+          "data": {
+            "item": "{{ uid }}",
+            "status": "completed"
+          }
         }
       ]
     }

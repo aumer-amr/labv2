@@ -69,6 +69,16 @@
           ]
         }
       ]
+    },
+    {
+      "title": "Add task",
+      "path": "add-task",
+      "subview": true,
+      "cards": [
+        {
+          "type": "custom:surface-add-task"
+        }
+      ]
     }
   ],
   "kiosk_mode": {
