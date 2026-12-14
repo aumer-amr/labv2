@@ -26,7 +26,7 @@ spec:
       readOnlyRootFilesystem: true
     # Reuse the proxy image's installed MCP SDK; no runtime package downloads.
     # renovate: datasource=docker depName=ghcr.io/berriai/litellm
-    image: ghcr.io/berriai/litellm:1.113.1@sha256:e66ca4822ce39747f4e27137370bc426d49432d5f0097ea23dfc4aafa4980aab
+    image: ghcr.io/berriai/litellm:1.113.4@sha256:81d3e9bd0f7f2009b8da0fcf2c047f8b83b1dabbd040e62db613cb43ea597bed
     command: ["python", "/app/truenas/server.py"]
     port: 8080
     env:
