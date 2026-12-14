@@ -20,7 +20,7 @@ spec:
   runtime: llamacpp
   mode: rerank
   # renovate: datasource=docker depName=ghcr.io/ggml-org/llama.cpp
-  image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:46577a1d625e50aeedfc3793538624e8af71518969a1b3f593a71d18a74e15bf
+  image: ghcr.io/ggml-org/llama.cpp:server-vulkan@sha256:c257dbd409cf1c7648a0caeaf478fae944d1593bf4851fb14998e12becd3a871
   replicas: 1
   nodeSelector:
     kubernetes.io/hostname: deathscythe
