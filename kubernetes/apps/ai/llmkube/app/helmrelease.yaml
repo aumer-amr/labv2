@@ -15,6 +15,7 @@ spec:
       install: true
       keep: true
     controllerManager:
+      watchNamespaces: [ai]
       replicaCount: 1
       leaderElection:
         enabled: true
