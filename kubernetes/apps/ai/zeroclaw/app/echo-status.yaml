@@ -32,7 +32,7 @@ spec:
         - name: reader
           # Reuse the MCP SDK image from truenas-mcp.
           # renovate: datasource=docker depName=ghcr.io/berriai/litellm
-          image: ghcr.io/berriai/litellm:1.113.4@sha256:81d3e9bd0f7f2009b8da0fcf2c047f8b83b1dabbd040e62db613cb43ea597bed
+          image: ghcr.io/berriai/litellm:1.114.0@sha256:083269b7619034e75be8fbbd04aa05abadcdd509cc48b786338bd81bf5754ab4
           command: ["python", "/reader/echo_status.py"]
           env:
             - name: PYTHONDONTWRITEBYTECODE
