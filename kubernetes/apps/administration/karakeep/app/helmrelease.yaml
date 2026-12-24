@@ -90,7 +90,7 @@ spec:
           chrome:
             image:
               repository: ghcr.io/karakeep-app/karakeep-chrome
-              tag: release@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
+              tag: release@sha256:262d67285177e3cb00dd3746a5eb863330847f4826fb1888624396eeea6a78fc
             args:
               - --disable-background-networking
               - --disable-quic
