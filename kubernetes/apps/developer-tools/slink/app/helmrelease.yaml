@@ -22,7 +22,7 @@ spec:
           app:
             image: &image
               repository: docker.io/anirdev/slink
-              tag: v1.14.7@sha256:b76220fd4ec8b9cd8d739c3271fb29da0d7c8d51b171f22bfa9394ac843b9144
+              tag: v1.14.9@sha256:76a397814d61d5d313bd99150eda01b28654c5605a6116d05f51c7131a227456
             env:
               TZ: Europe/Amsterdam
               ORIGIN: https://screenshots.aumer.dev
