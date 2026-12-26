@@ -46,7 +46,7 @@ spec:
           - ALL
       readOnlyRootFilesystem: true
     # renovate: datasource=docker depName=ghcr.io/henfrydls/actual-budget-mcp
-    image: ghcr.io/henfrydls/actual-budget-mcp:0.12.1@sha256:60a0582454a21d7b83fd25ad341252e05fceed53870a4ed3d7dca611cdbb0419
+    image: ghcr.io/henfrydls/actual-budget-mcp:0.14.0@sha256:e83c725b13054a322e86c2e21075b74259108e0c5d0f04f82adba72a35a5aa8d
     port: 8080
     env:
       - name: ACTUAL_SESSION_TOKEN
