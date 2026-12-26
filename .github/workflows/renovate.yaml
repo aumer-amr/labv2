@@ -43,7 +43,7 @@ jobs:
         uses: renovatebot/github-action@cd01a7e29b5091242878d716318b19d554f7ee30 # v48.0.3
         with:
           token: ${{ steps.app-token.outputs.token }}
-          renovate-version: 45.39.3
+          renovate-version: 45.54.6
         env:
           LOG_LEVEL: info
           RENOVATE_AUTODISCOVER: "true"
