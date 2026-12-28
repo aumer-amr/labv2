@@ -21,7 +21,7 @@ spec:
           app:
             image:
               repository: docker.io/codewithcj/sparkyfitness_server
-              tag: v1.13.2@sha256:4fb4dbf6b10683c838141574bfe01cd64e0793a321a1c0b3c8f2d9c60e2c043c
+              tag: v1.14.1@sha256:203328fd7aaf8c50af13a0900ce5c72735749e27ec6a1173b9c1631a8fbf17c7
             env:
               TZ: Europe/Amsterdam
               NODE_ENV: production
@@ -130,7 +130,7 @@ spec:
           app:
             image:
               repository: docker.io/codewithcj/sparkyfitness
-              tag: v1.13.2@sha256:155cb6ad2cc0de06007199f5ba7628c37bdeedbe10068527d855e6f2fc961837
+              tag: v1.14.1@sha256:5678987c437a6b4eee5b1a129072f2d83c19df026b33d4d14f9c938c32e39291
             env:
               NGINX_LISTEN_PORT: "8080"
               SPARKY_FITNESS_FRONTEND_URL: https://fitness.aumer.dev
