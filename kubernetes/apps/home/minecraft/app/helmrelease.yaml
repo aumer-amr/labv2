@@ -12,6 +12,7 @@ spec:
   values:
     controllers:
       minecraft:
+        replicas: 0
         strategy: Recreate
         initContainers:
           prepare-data:

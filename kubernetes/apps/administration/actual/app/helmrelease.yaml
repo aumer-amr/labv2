@@ -14,6 +14,7 @@ spec:
       createDefaultServiceAccount: false
     controllers:
       actual:
+        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         strategy: Recreate
