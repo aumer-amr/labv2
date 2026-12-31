@@ -57,7 +57,7 @@ spec:
           gateway:
             image:
               repository: ghcr.io/archmonger/wyoming-openai-gateway
-              tag: v0.2.1@sha256:d826f1ef5c6f313a7d85dcbbbd19dd2f4f8033ea0101b7671669f70e8c0a2d48
+              tag: v0.2.2@sha256:a2f462cb9150b062e6276d4a1a89e5de6a7c4d524a680e81f6f36560e412acf8
             env:
               TTS_HOST: 127.0.0.1
               TTS_PORT: "10200"
