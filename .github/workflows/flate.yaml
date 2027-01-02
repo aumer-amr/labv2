@@ -53,7 +53,7 @@ jobs:
         uses: home-operations/flate/action@618e44b5785f81a16f64217f0323f0934d638580 # v0.8.2
 
       - name: Install manifest validation tools
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        uses: jdx/mise-action@bc30249b41c81d3b2b854c6d75811b645312ae9f # v5.9.1
         with:
           # renovate: datasource=github-releases depName=jdx/mise
           version: 2026.12.10
